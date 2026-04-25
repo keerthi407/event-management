@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Timetable - Smart Campus Event Hub{% endblock %}
+
+{% block content %}
+<div class="timetable-container">
+    <div class="page-header">
+        <h1><i class="fas fa-clock"></i> Upload Your Timetable</h1>
+        <p>Share your class schedule to get personalized event recommendations</p>
+    </div>
+    
+    <div class="upload-card">
+        <div class="upload-instructions">
+            <h3>📋 Instructions</h3>
+            <ul>
+                <li>Upload a CSV file with your weekly schedule</li>
+                <li>File should have columns: Day, Start Time, End Time, Subject</li>
+                <li>Time format: HH:MM (e.g., 09:00, 14:30)</li>
+                <li>Days: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday</li>
+            </ul>
+            
+            <div class="sample-format">
+                <h4>Sample CSV Format:</h4>
+                <pre>
+Day,Start Time,End Time,Subject
+Monday,09:00,10:30,Mathematics
+Monday,11:00,12:30,Physics
+Tuesday,10:00,11:30,Computer Science
+Wednesday,14:00,16:00,Workshop
+Thursday,09:00,10:30,Chemistry
+Friday,11:00,12:30,Biology</pre>
+                <a href="#" class="btn-download" onclick="downloadSample()">📥 Download Sample CSV</a>
+            </div>
+        </div>
+        
+        <form method="POST" enctype="multipart/form-data" class="upload-form">
+            <div class="form-group">
+                <label for="timetable_file">
+                    <i class="fas fa-file-upload"></i> Select CSV File
+                </label>
+                <input type="file" id="timetable_file" name="timetable_file" accept=".csv" required>
+                <small>Only CSV files are accepted</small>
+            </div>
+            
+            <button type="submit" class="btn-upload">
+                <i class="fas fa-cloud-upload-alt"></i> Upload Timetable
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+function downloadSample() {
+    const sampleData = `Day,Start Time,End Time,Subject
+Monday,09:00,10:30,Mathematics
+Monday,11:00,12:30,Physics
+Tuesday,10:00,11:30,Computer Science
+Wednesday,14:00,16:00,Workshop
+Thursday,09:00,10:30,Chemistry
+Friday,11:00,12:30,Biology`;
+    
+    const blob = new Blob([sampleData], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sample_timetable.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+</script>
+
+<style>
+.timetable-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.upload-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.upload-instructions {
+    background: #f7fafc;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+}
+
+.upload-instructions h3 {
+    color: #2d3748;
+    margin-bottom: 1rem;
+}
+
+.upload-instructions ul {
+    margin-left: 1.5rem;
+    color: #4a5568;
+}
+
+.upload-instructions li {
+    margin: 0.5rem 0;
+}
+
+.sample-format {
+    margin-top: 1.5rem;
+}
+
+.sample-format h4 {
+    color: #4a5568;
+    margin-bottom: 0.5rem;
+}
+
+.sample-format pre {
+    background: #2d3748;
+    color: #e2e8f0;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.8rem;
+    margin: 0.5rem 0;
+}
+
+.btn-download {
+    display: inline-block;
+    margin-top: 0.5rem;
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.btn-download:hover {
+    text-decoration: underline;
+}
+
+.upload-form {
+    margin-top: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #4a5568;
+}
+
+.form-group input[type="file"] {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px dashed #e2e8f0;
+    border-radius: 12px;
+    background: #f7fafc;
+    cursor: pointer;
+}
+
+.form-group input[type="file"]:hover {
+    border-color: #667eea;
+}
+
+.form-group small {
+    display: block;
+    margin-top: 0.25rem;
+    color: #718096;
+    font-size: 0.75rem;
+}
+
+.btn-upload {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-upload:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+}
+</style>
+{% endblock %}

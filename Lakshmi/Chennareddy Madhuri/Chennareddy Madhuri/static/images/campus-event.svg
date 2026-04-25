@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+    <defs>
+        <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#667eea"/>
+            <stop offset="100%" stop-color="#764ba2"/>
+        </linearGradient>
+    </defs>
+    
+    <!-- Background Circle -->
+    <circle cx="200" cy="200" r="180" fill="rgba(102,126,234,0.1)"/>
+    
+    <!-- Calendar Icon -->
+    <rect x="120" y="120" width="160" height="160" rx="20" fill="white" stroke="url(#grad)" stroke-width="3"/>
+    <rect x="120" y="140" width="160" height="20" fill="url(#grad)"/>
+    <line x1="150" y1="120" x2="150" y2="140" stroke="url(#grad)" stroke-width="3"/>
+    <line x1="250" y1="120" x2="250" y2="140" stroke="url(#grad)" stroke-width="3"/>
+    
+    <!-- Event Dots -->
+    <circle cx="160" cy="190" r="8" fill="#667eea"/>
+    <circle cx="200" cy="190" r="8" fill="#667eea"/>
+    <circle cx="240" cy="190" r="8" fill="#667eea"/>
+    <circle cx="160" cy="230" r="8" fill="#764ba2"/>
+    <circle cx="200" cy="230" r="8" fill="#764ba2"/>
+    <circle cx="240" cy="230" r="8" fill="#764ba2"/>
+    
+    <!-- People Icons -->
+    <circle cx="280" cy="280" r="25" fill="url(#grad)" opacity="0.8"/>
+    <circle cx="280" cy="265" r="12" fill="white"/>
+    <path d="M265 285 L295 285 L290 300 L270 300 Z" fill="white"/>
+    
+    <circle cx="120" cy="280" r="25" fill="url(#grad)" opacity="0.8"/>
+    <circle cx="120" cy="265" r="12" fill="white"/>
+    <path d="M105 285 L135 285 L130 300 L110 300 Z" fill="white"/>
+    
+    <!-- Sparkles -->
+    <path d="M320 80 L325 90 L335 95 L325 100 L320 110 L315 100 L305 95 L315 90 Z" fill="gold" opacity="0.6"/>
+    <path d="M60 60 L65 70 L75 75 L65 80 L60 90 L55 80 L45 75 L55 70 Z" fill="gold" opacity="0.6"/>
+</svg>

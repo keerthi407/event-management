@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Smart Campus Event Hub{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Welcome back, {{ current_user.full_name or current_user.username }}! 👋</h1>
+        <p>Here's what's happening with your campus events</p>
+        <div class="welcome-badge">
+            <i class="fas fa-trophy"></i> {{ current_user.badge|title }} Member
+        </div>
+    </div>
+    
+    <div class="dashboard-stats">
+        <div class="stat-box">
+            <i class="fas fa-calendar-check"></i>
+            <h3 id="registeredEvents">0</h3>
+            <p>Registered Events</p>
+        </div>
+        <div class="stat-box">
+            <i class="fas fa-star"></i>
+            <h3>{{ current_user.points }}</h3>
+            <p>Total Points</p>
+        </div>
+        <div class="stat-box">
+            <i class="fas fa-trophy"></i>
+            <h3>{{ current_user.badge|title }}</h3>
+            <p>Current Badge</p>
+        </div>
+        <div class="stat-box">
+            <i class="fas fa-clock"></i>
+            <h3 id="freeHours">--</h3>
+            <p>Free Hours Today</p>
+        </div>
+    </div>
+    
+    <div class="dashboard-grid">
+        <div class="card">
+            <h3><i class="fas fa-calendar-alt"></i> Your Upcoming Events</h3>
+            <div id="upcomingEvents">
+                <p class="loading-text">Loading your events...</p>
+            </div>
+            <a href="{{ url_for('events') }}" class="btn btn-primary mt-2">
+                Browse Events <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        
+        <div class="card">
+            <h3><i class="fas fa-robot"></i> AI Recommendations</h3>
+            <div id="recommendations">
+                <p class="loading-text">Fetching recommendations...</p>
+            </div>
+            <a href="{{ url_for('recommendations') }}" class="btn btn-primary mt-2">
+                View All <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <div class="card full-width">
+        <h3><i class="fas fa-chart-line"></i> Your Activity</h3>
+        <canvas id="activityChart" height="100"></canvas>
+    </div>
+    
+    <div class="card full-width">
+        <h3><i class="fas fa-calendar-alt"></i> Your Timetable</h3>
+        <div id="timetableSection">
+            {% if timetable %}
+            <div class="timetable-container">
+                {% for day in days_order %}
+                    {% if day in timetable %}
+                <div class="timetable-day">
+                    <h4 class="day-header">{{ day }}</h4>
+                    <div class="timetable-entries">
+                        {% for entry in timetable[day] %}
+                        <div class="timetable-entry">
+                            <span class="entry-time">{{ entry.start_time.strftime('%I:%M %p') }} - {{ entry.end_time.strftime('%I:%M %p') }}</span>
+                            <span class="entry-subject">{{ entry.subject }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">No timetable uploaded yet. <a href="{{ url_for('upload_timetable') }}">Upload your timetable</a></p>
+            {% endif %}
+        </div>
+        {% if not timetable %}
+        <a href="{{ url_for('upload_timetable') }}" class="btn btn-primary mt-2">
+            Upload Timetable <i class="fas fa-upload"></i>
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Load user's registered events
+fetch('/api/user/events')
+    .then(response => response.json())
+    .then(data => {
+        const eventsList = document.getElementById('upcomingEvents');
+        const registeredCount = document.getElementById('registeredEvents');
+        
+        if (registeredCount) registeredCount.textContent = data.length;
+        
+        if (data.length === 0) {
+            eventsList.innerHTML = '<p class="text-muted">No upcoming events. <a href="/events">Browse events</a></p>';
+        } else {
+            eventsList.innerHTML = data.slice(0, 3).map(event => `
+                <div class="event-item">
+                    <strong>${event.title}</strong>
+                    <br>
+                    <small>${event.date} at ${event.time}</small>
+                </div>
+            `).join('');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('upcomingEvents').innerHTML = '<p class="text-muted">Unable to load events</p>';
+    });
+
+// Load recommendations
+fetch('/api/recommendations/interest')
+    .then(response => response.json())
+    .then(data => {
+        const recList = document.getElementById('recommendations');
+        
+        if (data.length === 0) {
+            recList.innerHTML = '<p class="text-muted">No recommendations yet. <a href="/profile">Update your interests</a></p>';
+        } else {
+            recList.innerHTML = data.slice(0, 3).map(event => `
+                <div class="recommendation-item">
+                    <strong>${event.title}</strong>
+                    <span class="badge">${event.category}</span>
+                    <br>
+                    <small>${event.date} at ${event.time}</small>
+                </div>
+            `).join('');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('recommendations').innerHTML = '<p class="text-muted">Unable to load recommendations</p>';
+    });
+
+// Load free hours for today
+fetch('/api/timetable/free-hours')
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('freeHours').textContent = data.free_hours || '0';
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        document.getElementById('freeHours').textContent = '0';
+    });
+
+// Activity chart
+fetch('/api/user/activity')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('activityChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.dates,
+                datasets: [{
+                    label: 'Events Attended',
+                    data: data.counts,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+</script>
+
+<style>
+.dashboard-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.dashboard-header {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 20px;
+    padding: 2rem;
+    color: white;
+    margin-bottom: 2rem;
+}
+
+.dashboard-header h1 {
+    margin-bottom: 0.5rem;
+    font-size: 1.8rem;
+}
+
+.welcome-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    margin-top: 1rem;
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-box {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.stat-box i {
+    font-size: 2rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.5rem;
+}
+
+.stat-box h3 {
+    font-size: 2rem;
+    margin: 0.5rem 0;
+    color: #2d3748;
+}
+
+.stat-box p {
+    color: #718096;
+    margin: 0;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+    margin-bottom: 1rem;
+    color: #2d3748;
+}
+
+.event-item, .recommendation-item {
+    padding: 0.75rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.event-item:last-child, .recommendation-item:last-child {
+    border-bottom: none;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    margin-left: 0.5rem;
+    background: #e2e8f0;
+    color: #4a5568;
+}
+
+.loading-text, .text-muted {
+    color: #a0aec0;
+    text-align: center;
+    padding: 1rem;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+}
+
+.mt-2 {
+    margin-top: 1rem;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.timetable-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.timetable-day {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 1rem;
+    border-left: 4px solid #667eea;
+}
+
+.day-header {
+    color: #667eea;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.timetable-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.timetable-entry {
+    background: white;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.entry-time {
+    font-size: 0.75rem;
+    color: #718096;
+    font-weight: 500;
+}
+
+.entry-subject {
+    font-size: 0.9rem;
+    color: #2d3748;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-header h1 {
+        font-size: 1.5rem;
+    }
+}
+</style>
+{% endblock %}

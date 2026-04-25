@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }} - Smart Campus Event Hub{% endblock %}
+
+{% block content %}
+<div class="event-detail-container">
+    <div class="event-detail-card">
+        <div class="event-detail-header" style="background: linear-gradient(135deg, #667eea, #764ba2); padding: 2rem; color: white; border-radius: 20px 20px 0 0;">
+            <span class="event-category">{{ event.category }}</span>
+            <h1>{{ event.title }}</h1>
+            <div class="event-organizer">
+                <i class="fas fa-user-tie"></i> Organized by {{ event.organizer or 'Campus Committee' }}
+            </div>
+        </div>
+        
+        <div class="event-detail-body" style="padding: 2rem;">
+            <div class="event-info-grid">
+                <div class="info-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <div>
+                        <strong>Date</strong>
+                        <p>{{ event.date.strftime('%A, %B %d, %Y') if event.date else 'TBA' }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <strong>Time</strong>
+                        <p>{{ event.time.strftime('%I:%M %p') if event.time else 'TBA' }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div>
+                        <strong>Location</strong>
+                        <p>{{ event.location or 'Location TBA' }}</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <strong>Capacity</strong>
+                        <p>{{ event.registered_count }} / {{ event.capacity or 'Unlimited' }} registered</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-star"></i>
+                    <div>
+                        <strong>Points</strong>
+                        <p class="points">{{ event.points_awarded }} points</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="event-description">
+                <h3><i class="fas fa-info-circle"></i> About this Event</h3>
+                <p>{{ event.description or 'No description available.' }}</p>
+            </div>
+            
+            <div class="event-actions">
+                {% if current_user.is_authenticated %}
+                    {% set is_registered = false %}
+                    {% for reg in current_user.registrations %}
+                        {% if reg.event_id == event.id %}
+                            {% set is_registered = true %}
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if is_registered %}
+                        <div class="already-registered">
+                            <i class="fas fa-check-circle"></i>
+                            <span>You are already registered for this event!</span>
+                            <a href="{{ url_for('my_registrations') }}" class="btn-view-reg">View My Registrations</a>
+                        </div>
+                    {% else %}
+                        {% if event.registered_count >= event.capacity %}
+                            <div class="event-full">
+                                <i class="fas fa-ban"></i>
+                                <span>Sorry, this event is full!</span>
+                            </div>
+                        {% else %}
+                            <a href="{{ url_for('register_event_route', event_id=event.id) }}" class="btn-register-event" onclick="return confirm('Register for {{ event.title }}? You will earn {{ event.points_awarded }} points.')">
+                                <i class="fas fa-calendar-plus"></i> Register Now
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                {% else %}
+                    <div class="login-prompt">
+                        <p>Please <a href="{{ url_for('login') }}">login</a> to register for this event.</p>
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div class="back-link">
+                <a href="{{ url_for('events') }}"><i class="fas fa-arrow-left"></i> Back to Events</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.event-detail-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 20px;
+}
+
+.event-detail-card {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+.event-category {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.event-detail-header h1 {
+    margin: 0.5rem 0;
+    font-size: 1.8rem;
+}
+
+.event-organizer {
+    margin-top: 1rem;
+    opacity: 0.9;
+    font-size: 0.9rem;
+}
+
+.event-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.info-item i {
+    font-size: 1.5rem;
+    color: #667eea;
+}
+
+.info-item strong {
+    display: block;
+    font-size: 0.75rem;
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-item p {
+    margin: 0;
+    font-weight: 500;
+    color: #2d3748;
+}
+
+.info-item .points {
+    color: #d97706;
+    font-weight: 600;
+}
+
+.event-description {
+    margin-bottom: 2rem;
+}
+
+.event-description h3 {
+    margin-bottom: 1rem;
+    color: #2d3748;
+}
+
+.event-description p {
+    line-height: 1.6;
+    color: #4a5568;
+}
+
+.event-actions {
+    margin: 2rem 0;
+    text-align: center;
+}
+
+.btn-register-event {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2.5rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    text-decoration: none;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-register-event:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(102,126,234,0.4);
+}
+
+.already-registered {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #d4edda;
+    border-radius: 12px;
+    color: #155724;
+}
+
+.already-registered i {
+    font-size: 1.5rem;
+}
+
+.btn-view-reg {
+    background: #155724;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.85rem;
+}
+
+.event-full {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: #f8d7da;
+    border-radius: 12px;
+    color: #721c24;
+}
+
+.login-prompt {
+    padding: 1rem;
+    background: #fff3cd;
+    border-radius: 12px;
+    color: #856404;
+}
+
+.login-prompt a {
+    color: #667eea;
+    font-weight: 600;
+}
+
+.back-link {
+    text-align: center;
+    margin-top: 1.5rem;
+}
+
+.back-link a {
+    color: #718096;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.back-link a:hover {
+    color: #667eea;
+}
+
+@media (max-width: 600px) {
+    .event-info-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .btn-register-event {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

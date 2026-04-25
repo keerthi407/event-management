@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}My Registrations - Smart Campus Event Hub{% endblock %}
+
+{% block content %}
+<div class="registrations-container">
+    <div class="page-header">
+        <h1><i class="fas fa-clipboard-list"></i> My Registrations</h1>
+        <p>Events you've registered for, {{ current_user.full_name or current_user.username }}</p>
+    </div>
+    
+    {% if registrations and registrations|length > 0 %}
+        <div class="registrations-grid">
+            {% for reg in registrations %}
+            <div class="registration-card">
+                <div class="reg-header">
+                    <h3>{{ reg.event.title }}</h3>
+                    <span class="reg-status {{ reg.status }}">{{ reg.status|title }}</span>
+                </div>
+                <div class="reg-details">
+                    <div class="reg-meta">
+                        <i class="fas fa-calendar"></i>
+                        <span>{{ reg.event.date.strftime('%A, %B %d, %Y') if reg.event.date else 'TBA' }}</span>
+                    </div>
+                    <div class="reg-meta">
+                        <i class="fas fa-clock"></i>
+                        <span>{{ reg.event.time.strftime('%I:%M %p') if reg.event.time else 'TBA' }}</span>
+                    </div>
+                    <div class="reg-meta">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ reg.event.location or 'Location TBA' }}</span>
+                    </div>
+                    <div class="reg-meta">
+                        <i class="fas fa-star"></i>
+                        <span class="points">{{ reg.event.points_awarded }} points</span>
+                    </div>
+                </div>
+                <div class="reg-footer">
+                    <a href="{{ url_for('event_detail', event_id=reg.event.id) }}" class="btn-view">
+                        <i class="fas fa-eye"></i> View Event
+                    </a>
+                    <a href="{{ url_for('cancel_registration_route', event_id=reg.event.id) }}" 
+                       class="btn-cancel" 
+                       onclick="return confirm('Are you sure you want to cancel registration for "{{ reg.event.title }}"? You will lose {{ reg.event.points_awarded }} points.')">
+                        <i class="fas fa-times-circle"></i> Cancel
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="total-points">
+            <i class="fas fa-trophy"></i>
+            <span>Total Points Earned: <strong>{{ current_user.points }}</strong></span>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <h3>No Registrations Yet</h3>
+            <p>You haven't registered for any events. Browse events and join the fun!</p>
+            <a href="{{ url_for('events') }}" class="btn btn-primary">
+                <i class="fas fa-calendar-alt"></i> Browse Events
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.registrations-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.page-header h1 {
+    font-size: 2rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.5rem;
+}
+
+.page-header p {
+    color: #718096;
+    font-size: 1rem;
+}
+
+.registrations-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.registration-card {
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.registration-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+}
+
+.reg-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.reg-header h3 {
+    margin: 0;
+    color: #2d3748;
+    font-size: 1.25rem;
+}
+
+.reg-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.reg-status.registered {
+    background: #d4edda;
+    color: #155724;
+}
+
+.reg-status.attended {
+    background: #cce5ff;
+    color: #004085;
+}
+
+.reg-status.cancelled {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.reg-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.reg-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #4a5568;
+    font-size: 0.9rem;
+}
+
+.reg-meta i {
+    width: 20px;
+    color: #667eea;
+}
+
+.reg-meta .points {
+    font-weight: 600;
+    color: #d97706;
+}
+
+.reg-footer {
+    display: flex;
+    gap: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.btn-view, .btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.btn-view {
+    background: #f0f4ff;
+    color: #667eea;
+}
+
+.btn-view:hover {
+    background: #667eea;
+    color: white;
+}
+
+.btn-cancel {
+    background: #fff5f5;
+    color: #e53e3e;
+}
+
+.btn-cancel:hover {
+    background: #e53e3e;
+    color: white;
+}
+
+.total-points {
+    margin-top: 2rem;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 16px;
+    text-align: center;
+    color: white;
+    font-size: 1.1rem;
+}
+
+.total-points i {
+    margin-right: 0.5rem;
+}
+
+.total-points strong {
+    font-size: 1.3rem;
+    margin-left: 0.5rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: #cbd5e0;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    color: #4a5568;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: #718096;
+    margin-bottom: 1.5rem;
+}
+
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: transform 0.2s;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .registrations-container {
+        padding: 15px;
+    }
+    
+    .reg-details {
+        grid-template-columns: 1fr;
+    }
+    
+    .reg-footer {
+        flex-direction: column;
+    }
+    
+    .btn-view, .btn-cancel {
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

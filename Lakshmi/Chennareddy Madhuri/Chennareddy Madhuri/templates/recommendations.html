@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}AI Recommendations - Smart Campus Event Hub{% endblock %}
+
+{% block content %}
+<div class="recommendations-container">
+    <div class="page-header">
+        <h1><i class="fas fa-brain"></i> AI-Powered Recommendations</h1>
+        <p>Personalized event suggestions based on your interests and schedule</p>
+    </div>
+    
+    {% if recommendations %}
+        <div class="recommendations-grid">
+            {% for event in recommendations %}
+            <div class="recommendation-card">
+                <div class="recommendation-score">
+                    <i class="fas fa-star"></i>
+                    <span>High Match</span>
+                </div>
+                <h3>{{ event.title }}</h3>
+                <span class="category-badge">{{ event.category }}</span>
+                <div class="event-details">
+                    <p><i class="fas fa-calendar"></i> {{ event.date.strftime('%A, %B %d, %Y') }}</p>
+                    <p><i class="fas fa-clock"></i> {{ event.time.strftime('%I:%M %p') }}</p>
+                    <p><i class="fas fa-map-marker-alt"></i> {{ event.location or 'Campus' }}</p>
+                    <p><i class="fas fa-star"></i> {{ event.points_awarded }} points</p>
+                </div>
+                <a href="{{ url_for('event_detail', event_id=event.id) }}" class="btn-view">
+                    View Details <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-recommendations">
+            <i class="fas fa-robot"></i>
+            <h3>No Recommendations Yet</h3>
+            <p>Update your interests or upload your timetable to get personalized recommendations!</p>
+            <a href="{{ url_for('profile') }}" class="btn btn-primary">Update Interests</a>
+            <a href="{{ url_for('upload_timetable') }}" class="btn btn-secondary">Upload Timetable</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.recommendations-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.page-header h1 {
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 0.5rem;
+}
+
+.recommendations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+.recommendation-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: relative;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+}
+
+.recommendation-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.recommendation-score {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: linear-gradient(135deg, #ffd700, #ffa500);
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    color: #2d3748;
+}
+
+.recommendation-card h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.25rem;
+    color: #2d3748;
+    padding-right: 80px;
+}
+
+.category-badge {
+    display: inline-block;
+    background: #e2e8f0;
+    color: #4a5568;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.event-details {
+    margin: 1rem 0;
+}
+
+.event-details p {
+    margin: 0.5rem 0;
+    color: #718096;
+    font-size: 0.9rem;
+}
+
+.event-details i {
+    width: 20px;
+    color: #667eea;
+}
+
+.btn-view {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    margin-top: 1rem;
+}
+
+.no-recommendations {
+    text-align: center;
+    padding: 4rem;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.no-recommendations i {
+    font-size: 4rem;
+    color: #cbd5e0;
+    margin-bottom: 1rem;
+}
+
+.no-recommendations h3 {
+    margin-bottom: 0.5rem;
+    color: #4a5568;
+}
+
+.btn-secondary {
+    background: #718096;
+    color: white;
+    margin-left: 1rem;
+}
+</style>
+{% endblock %}

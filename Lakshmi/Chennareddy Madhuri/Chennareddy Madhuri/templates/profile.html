@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Smart Campus Event Hub{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <i class="fas fa-user-circle fa-4x"></i>
+        </div>
+        <div class="profile-info">
+            <h1>{{ user.full_name or user.username }}</h1>
+            <p class="badge-display">
+                <i class="fas fa-trophy"></i> 
+                {{ user.badge|title }} Badge ({{ user.points }} points)
+            </p>
+        </div>
+    </div>
+    
+    <div class="profile-details">
+        <div class="detail-card">
+            <h3><i class="fas fa-envelope"></i> Contact Info</h3>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Username:</strong> {{ user.username }}</p>
+            <p><strong>Member Since:</strong> {{ user.created_at.strftime('%B %Y') if user.created_at else 'Recently' }}</p>
+        </div>
+        
+        <div class="detail-card">
+            <h3><i class="fas fa-graduation-cap"></i> Academic Info</h3>
+            <p><strong>Department:</strong> {{ user.department or 'Not specified' }}</p>
+            <p><strong>Year:</strong> {{ user.year or 'Not specified' }}</p>
+        </div>
+        
+        <div class="detail-card">
+            <h3><i class="fas fa-heart"></i> Interests</h3>
+            <p id="interestsText">{{ user.interests or 'No interests specified' }}</p>
+            <button class="btn-edit" onclick="editInterests()">
+                <i class="fas fa-edit"></i> Update Interests
+            </button>
+        </div>
+        
+        <div class="detail-card">
+            <h3><i class="fas fa-chart-line"></i> Statistics</h3>
+            <p><strong>Events Attended:</strong> <span id="eventsAttended">0</span></p>
+            <p><strong>Total Points:</strong> {{ user.points }}</p>
+            <p><strong>Current Badge:</strong> {{ user.badge|title }}</p>
+        </div>
+    </div>
+</div>
+
+<script>
+fetch('/api/user/events')
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('eventsAttended').textContent = data.length;
+    });
+
+function editInterests() {
+    const interests = prompt("Enter your interests (comma-separated):", "{{ user.interests }}");
+    if (interests !== null) {
+        fetch('/update-interests', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({interests: interests})
+        }).then(response => {
+            if (response.ok) {
+                document.getElementById('interestsText').textContent = interests;
+                location.reload();
+            }
+        });
+    }
+}
+</script>
+
+<style>
+.profile-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    padding: 40px;
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 30px;
+}
+
+.profile-avatar i {
+    font-size: 80px;
+}
+
+.profile-info h1 {
+    margin: 0 0 10px 0;
+    font-size: 32px;
+}
+
+.badge-display {
+    font-size: 18px;
+    margin: 0;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
+}
+
+.detail-card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.detail-card h3 {
+    margin-top: 0;
+    color: #667eea;
+    margin-bottom: 20px;
+}
+
+.detail-card p {
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+.btn-edit {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.btn-edit:hover {
+    background: #5a67d8;
+}
+
+@media (max-width: 768px) {
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}
